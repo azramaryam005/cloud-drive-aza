@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lihat File dari Supabase</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <h2>Daftar File di Cloud</h2>
+  <button onclick="loadFiles()">Tampilkan File</button>
+  <ul id="fileList"></ul>
+
+  <script>
+    const SUPABASE_URL = "https://abauuownchwyufsgdini.supabase.co"; // ganti sama URL kamu
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFiYXV1b3duY2h3eXVmc2dkaW5pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE5ODU3OTIsImV4cCI6MjA3NzU2MTc5Mn0.rZppzGa8fHbmv_8zWc9PnY_SGJkcVSg1UCSNeAmNHQA"; // ganti sama anon key kamu
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function loadFiles() {
+      const { data, error } = await supabase.storage.from('user-files').list();
+
+      if (error) {
+        console.error(error);
+        alert("Gagal ambil daftar file!");
+        return;
+      }
+
+      const list = document.getElementById('fileList');
+      list.innerHTML = '';
+
+      data.forEach(file => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          ${file.name} - 
+          <a href="${SUPABASE_URL}/storage/v1/object/public/user-files/${file.name}" target="_blank">
+            Lihat / Download
+          </a>
+        `;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
